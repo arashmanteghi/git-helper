@@ -79,8 +79,12 @@ If the change mixes types, pick the type of the main change.
 
 ## Steps
 1. Read the repo rules file, only if the context shows a path for it (see "Where the rules come from").
-2. If the argument is "unstaged", read `git diff`. If it is "staged" or empty, read `git diff --cached`.
-   If that diff is empty, say so and offer the other one.
+2. Read the diff for the argument:
+   - "staged": `git diff --cached`. If it is empty, say so and offer the unstaged changes.
+   - "unstaged": `git diff`. If it is empty, say so and offer the staged changes.
+   - No argument: `git diff --cached`. If it is empty, read `git diff` instead, and say in one line
+     that nothing is staged, so the message is for the unstaged changes.
+     If both are empty, say so and stop. If the status shows untracked files (`??`), say they need `git add` first.
 3. Pick the type that fits the main change.
 4. Write the first line in the format above, 72 characters or less.
 5. Add a short body only if the "why" is not clear from the subject.
