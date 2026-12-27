@@ -2,7 +2,7 @@
 name: suggest-pr
 description: Suggest a pull request title, description, or both for the changes on a branch. Use when the user asks for a PR title or PR description.
 argument-hint: "[title|description|both] [source-branch] [destination-branch]"
-allowed-tools: Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(git symbolic-ref:*), Bash(git status:*), Read
+allowed-tools: Bash(git diff:*), Bash(git log:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(git symbolic-ref:*), Bash(git status:*), Bash(git ls-files:*), Read
 model: sonnet
 effort: medium
 ---
@@ -14,6 +14,12 @@ do not commit and do not change any files.
 - Repo root: !`git rev-parse --show-toplevel`
 - Current branch: !`git branch --show-current`
 - Recent commits: !`git log --oneline -15 --all`
+- Commit rules file (empty if there is none): !`git ls-files -co --full-name -- ':(top).claude/commit-message.md'`
+- PR rules file (empty if there is none): !`git ls-files -co --full-name -- ':(top).claude/pull-request.md'`
+- PR template (empty if there is none): !`git ls-files -co --full-name -- ':(top,icase).github/pull_request_template.md' ':(top,icase)docs/pull_request_template.md' ':(top,icase)pull_request_template.md'`
+
+The last three are optional files, with paths from the repo root. Read one only if a path
+is shown. If it is empty, the file does not exist: do not try to read it, and say nothing about it.
 
 ## Arguments
 
@@ -53,7 +59,7 @@ Use the same format and rules as commit messages:
 
 `<TICKET> <type>: <subject>`
 
-- Follow `<repo root>/.claude/commit-message.md` if it exists, then the style of recent
+- Follow the commit rules file, if the context shows one, then the style of recent
   commits, the same way the `suggest-commit-message` skill does.
 - `<TICKET>`: the ticket key from the **source** branch name, like `PROJ-123`.
   2 or more letters, a dash, then digits. Always uppercase. Leave it out if there is none.
@@ -68,12 +74,9 @@ Use the same format and rules as commit messages:
 
 Rules, in order. A higher one wins.
 
-1. **A PR template in the repo.** Look for these files with the Read tool, under the repo root:
-   `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
-   `docs/pull_request_template.md`, `pull_request_template.md`.
-   If one exists, fill in its sections. Keep its headings and checkboxes.
-   If none exists, say nothing about it.
-2. **A rules file:** `<repo root>/.claude/pull-request.md`. If it exists, follow it.
+1. **A PR template in the repo.** If the context shows one, read it and fill in its sections.
+   Keep its headings and checkboxes. If it shows more than one, use the first.
+2. **The PR rules file.** If the context shows one, read it and follow it.
 3. **The default below.**
 
 ### Default description
