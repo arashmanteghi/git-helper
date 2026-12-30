@@ -40,7 +40,7 @@ The command is now `/git-helper:suggest-commit-message`. Your `.claude/commit-me
 
 | Command | What it reads |
 |---|---|
-| `/git-helper:suggest-commit-message` | Staged changes (the default) |
+| `/git-helper:suggest-commit-message` | Staged changes, or unstaged changes if nothing is staged |
 | `/git-helper:suggest-commit-message staged` | Staged changes |
 | `/git-helper:suggest-commit-message unstaged` | Unstaged changes |
 
